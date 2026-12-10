@@ -81,10 +81,11 @@ services:
         mc admin policy create local app-rw /tmp/policy.json || true
         mc admin policy attach local app-rw --user "$$APP_ACCESS_KEY" || true
 
-        # Lecture anonyme des images d'evenement UNIQUEMENT (prefixe events/) :
+        # Lecture anonyme des VERSIONS optimisees des images d'evenement
+        # UNIQUEMENT (events/<...>/thumbnail.webp, medium.webp, large.webp) :
         # GetObject seul, sans ListBucket => on lit une image dont on connait
-        # le chemin, mais on ne peut pas lister le contenu du bucket. Le reste
-        # du bucket reste prive. Les clients affichent <IMAGE_BASE_URL>/<path>.
+        # le chemin, sans pouvoir lister le bucket. Les originaux envoyes et le
+        # reste du bucket restent prives. Les clients affichent <IMAGE_BASE_URL>/<path>.
         cat > /tmp/public-events.json <<POLICY
         {
           "Version": "2012-10-17",
@@ -93,7 +94,11 @@ services:
               "Effect": "Allow",
               "Principal": { "AWS": ["*"] },
               "Action": ["s3:GetObject"],
-              "Resource": ["arn:aws:s3:::$$APP_BUCKET/events/*"]
+              "Resource": [
+                "arn:aws:s3:::$$APP_BUCKET/events/*/thumbnail.webp",
+                "arn:aws:s3:::$$APP_BUCKET/events/*/medium.webp",
+                "arn:aws:s3:::$$APP_BUCKET/events/*/large.webp"
+              ]
             }
           ]
         }
